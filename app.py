@@ -6,6 +6,9 @@ import traceback
 from datetime import datetime
 from http import HTTPStatus
 
+from azure.ai.textanalytics import TextAnalyticsClient
+from azure.core.credentials import AzureKeyCredential
+
 from aiohttp import web
 from aiohttp.web import Request, Response, json_response
 from botbuilder.core import (
@@ -19,6 +22,12 @@ from bots import EchoBot
 from config import DefaultConfig
 
 CONFIG = DefaultConfig()
+# Create Azure Text Analytics client
+text_analytics_client = TextAnalyticsClient(
+    endpoint=CONFIG.AI_SERVICE_ENDPOINT,
+    credential=AzureKeyCredential(CONFIG.AI_SERVICE_KEY)
+)
+
 
 # Create adapter.
 # See https://aka.ms/about-bot-adapter to learn more about how bots work.
@@ -55,8 +64,8 @@ async def on_error(context: TurnContext, error: Exception):
 
 ADAPTER.on_turn_error = on_error
 
-# Create the Bot
-BOT = EchoBot()
+# Create the Bot with Azure Text Analytics client
+BOT = EchoBot(text_analytics_client)
 
 
 # Listen for incoming requests on /api/messages
